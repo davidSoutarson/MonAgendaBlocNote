@@ -1,0 +1,7 @@
+{
+    "app_name": "MonAgendaBlocNote-IA",
+    "version": "2.0.0",
+    "theme": "light",
+    "db_path": "app_data.db",
+    "log_path": "debug.txt"
+}

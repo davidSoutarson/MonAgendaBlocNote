@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V2-MonAgenda&Notes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="home-page">
+    <nav class="sidebar">
+        <div class="logo">ProjetIA</div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-view="agenda">📅 Agenda</li>
+            <li class="nav-item" data-view="notes">📝 Bloc-notes</li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <!-- Vue Agenda -->
+        <section id="view-agenda" class="view active">
+            <header>
+                <h1 id="agenda-title">Mon Agenda</h1>
+                <p>Planifiez vos tâches avec date et heure.</p>
+            </header>
+            
+            <!-- Barre de recherche Agenda -->
+            <div class="search-bar">
+                <input type="text" id="search-agenda" placeholder="🔍 Rechercher une tâche...">
+                <button id="search-agenda-btn">Rechercher</button>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="task-input" placeholder="Quoi faire ?">
+                <input type="date" id="task-date">
+                <input type="time" id="task-time">
+                <button id="add-task-btn">Ajouter</button>
+            </div>
+            <ul id="task-list"></ul>
+        </section>
+
+        <!-- Vue Notes -->
+        <section id="view-notes" class="view">
+            <header>
+                <h1 id="notes-title">Bloc-notes</h1>
+                <p>Organisez vos idées par thèmes.</p>
+            </header>
+
+            <!-- Barre de recherche Notes -->
+            <div class="search-bar">
+                <input type="text" id="search-notes" placeholder="🔍 Rechercher une note...">
+                <button id="search-notes-btn">Rechercher</button>
+            </div>
+
+            <div class="notes-controls">
+                <select id="theme-select">
+                    <option value="technologie">🚀 Technologie (Bleu)</option>
+                    <option value="perso">👤 Personnel (Violet)</option>
+                    <option value="idees">💡 Idées (Vert)</option>
+                </select>
+                <textarea id="note-textarea" placeholder="Écrivez vos idées ici..."></textarea>
+                <button id="save-note-btn">Enregistrer la note</button>
+            </div>
+            <div class="notes-display">
+                <hr>
+                <h3>Vos notes par thème :</h3>
+                <div id="notes-container"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
