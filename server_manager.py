@@ -5,6 +5,7 @@ import json
 import time
 import subprocess
 import urllib.request
+import secrets
 
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,8 +27,22 @@ BACKEND_PORT = 5000
 
 LOG_PATH = os.path.join(BASE_DIR, "server_output.log")
 
+# Chemin du fichier contenant le token de gestion
+TOKEN_PATH = os.path.join(BASE_DIR, "manager_token.js")
+# Génération d'un token sécurisé pour le gestionnaire
+MANAGER_TOKEN = secrets.token_urlsafe(32)
+
 backend_process = None
 
+#==========================================
+# 1.1 Création du fichier manager_token.js si nécessaire
+#==========================================
+
+def create_token_file():
+    with open(TOKEN_PATH, "w", encoding="utf-8") as file:
+        file.write(f'const MANAGER_TOKEN = "{MANAGER_TOKEN}";\n')
+
+create_token_file()
 
 # ==========================================
 # 2. VERIFICATION DU BACKEND
@@ -189,9 +204,37 @@ class ManagerHandler(BaseHTTPRequestHandler):
 
         origin = self.headers.get("Origin")
 
-        # Autoriser les fichiers locaux et les tests PowerShell
-        return origin is None or origin == "null"
+        # Vérifier l'origine de la requête
+        if origin is not None and origin != "null":
+            return False
 
+        # Vérifier le jeton de sécurité
+        token = self.headers.get("X-Manager-Token")
+
+        return token == MANAGER_TOKEN
+
+#==========================================
+# 7. GESTION DES REQUÊTES HTTP
+#==========================================
+
+    # autorise la vérification préalable du navigateur.
+    def do_OPTIONS(self):
+
+        origin = self.headers.get("Origin")
+
+        if origin != "null":
+            self.send_response(403)
+            self.end_headers()
+            return
+
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "null")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "X-Manager-Token")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.end_headers()
+
+    # protege la consulation du stutus du serveur
     def do_GET(self):
 
         if not self.check_origin():
@@ -204,6 +247,7 @@ class ManagerHandler(BaseHTTPRequestHandler):
         else:
             self.send_json({"error": "Route inconnue"}, 404)
 
+    # protege le demarrage et l'arret du serveur
     def do_POST(self):
 
         if not self.check_origin():
@@ -226,7 +270,7 @@ class ManagerHandler(BaseHTTPRequestHandler):
 
 
 # ==========================================
-# 7. DEMARRAGE DU GESTIONNAIRE
+# 8. DEMARRAGE DU GESTIONNAIRE
 # ==========================================
 
 if __name__ == "__main__":
