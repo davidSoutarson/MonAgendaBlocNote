@@ -51,7 +51,32 @@ def get_db_connection():
     cur = conn.cursor()
     return conn, cur
 
-# --- ÉTAPE 5 : LES ROUTES (Les "portes" de notre application) ---
+# --- ÉTAPE 5.1 : route Surveillance du serveur et de la base de données ---
+# -- Cette route permet de vérifier si le serveur et la base de données sont opérationnels. --
+
+@app.route('/api/health', methods=['GET'])
+def health():
+    try:
+        # Vérification de la connexion SQLite
+        conn = sqlite3.connect(DB_PATH)
+        conn.execute("SELECT 1")
+        conn.close()
+
+        return jsonify({
+            "status": "running",
+            "service": "MonAgendaBlocNote",
+            "database": "connected"
+        }), 200
+
+    except Exception as e:
+        log_error(f"Health check : {e}")
+
+        return jsonify({
+            "status": "error",
+            "database": "disconnected"
+        }), 503
+
+# --- ÉTAPE 5.2 : LES ROUTES (Les "portes" de notre application) ---
 
 @app.route('/get_tasks', methods=['GET'])
 def get_tasks():
@@ -174,5 +199,12 @@ def search_notes():
         log_error(str(e))
         return jsonify({"error": "Erreur de recherche"}), 500
 
+# --- ÉTAPE 6 : LANCEMENT DE L'APPLICATION ---
+# -- Limite le serveur à l'adresse localhost pour des raisons de sécurité --
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(
+        host='127.0.0.1',
+        port=5000,
+        debug=False,
+        use_reloader=False
+    )
