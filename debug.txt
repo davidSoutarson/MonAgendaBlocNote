@@ -1,5 +1,0 @@
-# Fichier de log initial
-# Format: [DATE_HEURE] | [NIVEAU] | [FICHIER:LIGNE] | [MESSAGE]
-[2026-10-23 15:48:19] | ERROR | no such column: date
-[2026-10-23 15:50:26] | ERROR | table tasks has no column named date
-[2026-10-23 15:55:21] | ERROR | table tasks has no column named date
