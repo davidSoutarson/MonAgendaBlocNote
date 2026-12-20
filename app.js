@@ -1,10 +1,58 @@
-// --- ÉTAPE 1 : CONFIGURATION  Centraliser---
+// ==========================================
+// 1. CONFIGURATION DU GESTIONNAIRE
+// ==========================================
 
+const MANAGER_URL = "http://127.0.0.1:5001";
+
+// ==========================================
+// 1.1 COMMUNICATION AVEC LE GESTIONNAIRE
+// ==========================================
+
+async function managerRequest(endpoint, method = "GET") {
+
+    try {
+        const response = await fetch(`${MANAGER_URL}/${endpoint}`, {
+            method: method,
+            headers: {
+                "X-Manager-Token": MANAGER_TOKEN
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Erreur du gestionnaire");
+        }
+
+        return data;
+
+    } catch (error) {
+        console.error("Erreur Gestionnaire :", error);
+        throw error;
+    }
+}
+// ==========================================
+// 2. INITIALISATION DE L'INTERFACE
+// Attendre que le document HTML soit entièrement chargé
+// avant d'exécuter le code de l'application.
+// ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- ÉTAPE 2 : NAVIGATION ---
     const navItems = document.querySelectorAll('.nav-item');
     const views = document.querySelectorAll('.view');
+
+    // ==========================================
+    // GESTION DES BOUTONS DU SERVEUR
+    // ==========================================
+
+    const startServerBtn = document.getElementById('start-server-btn');
+    const stopServerBtn = document.getElementById('stop-server-btn');
+
+    startServerBtn.addEventListener('click', startManager);
+    stopServerBtn.addEventListener('click', stopManager);
+
+    // ==========================================
 
     navItems.forEach(item => {
         item.addEventListener('click', () => {
@@ -210,6 +258,48 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // ==========================================
+    // 5. TEST DE COMMUNICATION AVEC LE GESTIONNAIRE
+    // ==========================================
+
+    async function testManager() {
+        try {
+            const data = await managerRequest("status");
+
+            console.log("Gestionnaire :", data.status);
+            console.log("Serveur géré :", data.managed);
+
+        } catch (error) {
+            console.error("Gestionnaire inaccessible :", error);
+        }
+    }
+    // ==========================================
+    // 6. COMMANDES DE GESTION DU SERVEUR
+    // ==========================================
+
+    // Démarrer le serveur Flask
+    async function startManager() {
+        try {
+            const data = await managerRequest("start", "POST");
+            console.log("Démarrage :", data.message);
+
+        } catch (error) {
+            console.error("Erreur de démarrage :", error);
+        }
+    }
+
+    // Arrêter le serveur Flask
+    async function stopManager() {
+        try {
+            const data = await managerRequest("stop", "POST");
+            console.log("Arrêt :", data.message);
+        } catch (error) {
+            console.error("Erreur d'arrêt :", error);
+        }
+    }
+
+    testManager();
+
     loadTasks();
     loadNotes();
-});
+}); 
